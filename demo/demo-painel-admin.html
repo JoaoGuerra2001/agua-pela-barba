@@ -358,18 +358,38 @@ dialog::backdrop{background:rgba(6,18,24,.6)}
     }
     return out;
   }
+  // Na demo completa as páginas estão embutidas (iframes com nome apb-*) e sincronizam os dados por mensagens
+  // através da página-mãe. Funciona mesmo em visualizadores que isolam cada página.
+  const embedded = /^apb-/.test(window.name || "");
+  const local = {};
+  let resolveReady; const ready = embedded ? new Promise((r) => { resolveReady = r; setTimeout(r, 1500); }) : Promise.resolve();
+  if (embedded) {
+    window.addEventListener("message", (e) => {
+      const m = e.data; if (e.source !== window.parent || !m || m.apb !== 1) return;
+      if (m.type === "state") { for (const k of Object.keys(local)) delete local[k]; Object.assign(local, m.data || {}); resolveReady(); }
+      else if (m.type === "set") local[m.k] = m.v;
+      else if (m.type === "del") delete local[m.k];
+    });
+    window.parent.postMessage({ apb: 1, type: "hello" }, "*");
+  }
+  const send = (o) => { try { window.parent.postMessage({ apb: 1, ...o }, "*"); } catch {} };
+  const store = {
+    get(k) { if (embedded) return local[k] ?? null; try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v) { if (embedded) { local[k] = v; send({ type: "set", k, v }); return; } try { localStorage.setItem(k, v); } catch {} },
+    del(k) { if (embedded) { delete local[k]; send({ type: "del", k }); return; } try { localStorage.removeItem(k); } catch {} },
+  };
   function load() {
-    try { const s = localStorage.getItem(KEY); if (s) return JSON.parse(s); } catch {}
+    try { const s = store.get(KEY); if (s) return JSON.parse(s); } catch {}
     if (mem) return mem;
     const s = seed(); save(s); return s;
   }
-  function save(l) { mem = l; try { localStorage.setItem(KEY, JSON.stringify(l)); } catch {} }
+  function save(l) { mem = l; store.set(KEY, JSON.stringify(l)); }
   function loadB() {
-    try { const s = localStorage.getItem(BKEY); if (s) return JSON.parse(s); } catch {}
+    try { const s = store.get(BKEY); if (s) return JSON.parse(s); } catch {}
     return memB || [];
   }
-  function saveB(l) { memB = l; try { localStorage.setItem(BKEY, JSON.stringify(l)); } catch {} }
-  function reset() { mem = null; memB = null; try { localStorage.removeItem(KEY); localStorage.removeItem(BKEY); } catch {} }
+  function saveB(l) { memB = l; store.set(BKEY, JSON.stringify(l)); }
+  function reset() { mem = null; memB = null; store.del(KEY); store.del(BKEY); }
 
   const blocksOn = (day) => loadB().filter((b) => b.day === day);
   const dayErr = (day) => {
@@ -486,6 +506,7 @@ dialog::backdrop{background:rgba(6,18,24,.6)}
     // base fixa: funciona também em pré-visualizações (about:blank, srcdoc, blob), onde location.href não serve de base
     let u; try { u = new URL(raw, "http://demo.local/"); } catch { return realFetch(url, opts); }
     if (!u.pathname.startsWith("/api/") || (u.origin !== "http://demo.local" && !/^file:/.test(u.protocol))) return realFetch(url, opts);
+    await ready;
     await new Promise((r) => setTimeout(r, 100));
     let body = {}; try { body = opts.body ? JSON.parse(opts.body) : {}; } catch {}
     const [status, data] = route((opts.method || "GET").toUpperCase(), u, body);
@@ -585,7 +606,7 @@ dialog::backdrop{background:rgba(6,18,24,.6)}
     ? "Painel de demonstração com dados de exemplo. Mostra as marcações do site de demonstração, neste navegador."
     : "Demonstração do site: nada é cobrado, as fotos e contactos são de exemplo e as marcações ficam só neste navegador."));
   const rb = document.createElement("button"); rb.type = "button"; rb.textContent = "Repor dados de exemplo";
-  rb.addEventListener("click", () => { reset(); location.reload(); });
+  rb.addEventListener("click", () => { reset(); if (embedded) send({ type: "reload" }); else location.reload(); });
   bar.append(rb);
   document.addEventListener("DOMContentLoaded", () => document.body.prepend(bar));
 })();
