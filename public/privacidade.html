@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Política de privacidade · Água pela Barba</title>
+<meta name="theme-color" content="#0B1F2A">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="brand" href="/">Água pela Barba</a><nav aria-label="Principal"><a class="btn small" href="/#marcar">Marcar</a></nav></div></header>
+<main class="legal">
+<p id="alertMissing" class="alert" hidden><b>Atenção (para o dono):</b> há dados do responsável por preencher em <code>config.json › legal</code>. Esta página não deve ficar assim ao público.</p>
+<h1>Política de privacidade</h1>
+<p>Última atualização: dezembro de 2026. Explicamos que dados pessoais tratamos quando faz uma marcação, porquê e durante quanto tempo.</p>
+
+<h2>1. Quem é o responsável</h2>
+<p><span data-legal="ownerName"></span>, NIF <span data-legal="nif"></span>, <span data-legal="address"></span>. Contacto para tudo o que se refere a dados pessoais: <span data-legal="email"></span>.</p>
+
+<h2>2. Que dados tratamos, para quê e com que fundamento</h2>
+<table>
+<tr><th>Dados</th><th>Para quê</th><th>Fundamento</th></tr>
+<tr><td>Nome, telemóvel, email (opcional), serviço, dia e hora, forma e estado do pagamento</td><td>Registar e gerir a sua marcação, avisá-lo se for preciso mudá-la e permitir-lhe cancelar</td><td>Execução do serviço que pediu (RGPD, art. 6.º, n.º 1, al. b)</td></tr>
+<tr><td>Dados de faturação, se pedir fatura</td><td>Cumprir obrigações fiscais e contabilísticas</td><td>Obrigação legal (art. 6.º, n.º 1, al. c)</td></tr>
+</table>
+<p>Se pagar online, os dados do cartão ou do MB WAY são introduzidos na página do Stripe. <b>Nós não vemos nem guardamos esses dados</b>: recebemos apenas a confirmação de que o pagamento foi feito.</p>
+
+<h2>3. Durante quanto tempo guardamos</h2>
+<ul>
+<li>As marcações são apagadas automaticamente <span data-legal="retentionMonths"></span> meses depois da data do serviço.</li>
+<li>Fazemos uma cópia de segurança diária dos dados, que é apagada ao fim de 14 dias.</li>
+<li>Os documentos de faturação ficam o tempo que a lei fiscal exigir, no sistema de faturação.</li>
+</ul>
+
+<h2>4. Quem trata os dados por nossa conta</h2>
+<ul>
+<li><b>Supabase</b>: base de dados (servidores na União Europeia, Paris).</li>
+<li><b>Vercel</b>: alojamento do site e armazenamento das cópias de segurança. Pode implicar transferência para os EUA, com as salvaguardas previstas no RGPD (por exemplo, cláusulas contratuais-tipo).</li>
+<li><b>Stripe</b>: processa os pagamentos online. Trata os dados de pagamento como responsável pelo tratamento, segundo a sua própria política.</li>
+</ul>
+<p>Não vendemos nem partilhamos os seus dados para publicidade.</p>
+
+<h2>5. Cookies e mapa</h2>
+<p>Este site <b>não usa cookies</b> nem ferramentas de estatísticas ou publicidade, e as letras são servidas por nós, não por terceiros. O mapa do Google só aparece se carregar em “Mostrar mapa”; nessa altura o Google pode tratar dados do seu dispositivo, segundo a sua política. A página de pagamento do Stripe é externa e tem as suas próprias regras.</p>
+
+<h2>6. Os seus direitos</h2>
+<p>Pode pedir-nos o acesso aos seus dados, a retificação, o apagamento, a limitação ou a oposição ao tratamento e a portabilidade, escrevendo para <span data-legal="email"></span>. Respondemos no prazo de um mês. Se achar que tratamos mal os seus dados, tem o direito de reclamar à Comissão Nacional de Proteção de Dados (<a href="https://www.cnpd.pt" target="_blank" rel="noopener">www.cnpd.pt</a>).</p>
+
+<h2>7. Segurança</h2>
+<p>A ligação ao site é cifrada (HTTPS), só o responsável acede à lista de marcações com palavra-passe, e as cópias de segurança são privadas.</p>
+</main>
+<footer><div class="wrap"><nav class="legallinks" aria-label="Informação legal"><a href="/">Início</a><a href="privacidade.html">Política de privacidade</a><a href="termos.html">Termos e cancelamentos</a><a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener">Livro de Reclamações</a></nav></div></footer>
+<script src="legal.js"></script>
+</body>
+</html>

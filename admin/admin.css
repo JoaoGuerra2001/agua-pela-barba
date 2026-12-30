@@ -1,3 +1,5 @@
+@font-face{font-family:"Bricolage Grotesque";src:url("/fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Figtree;src:url("/fonts/figtree-latin-wght-normal.woff2") format("woff2");font-weight:300 900;font-display:swap}
 :root{
   --ink:#0B1F2A; --bg:#EEF5F6; --card:#FFFFFF; --line:#D3E0E4; --muted:#55707C;
   --tide:#1B6580; --pole:#C8382B; --brass:#C79A3B;

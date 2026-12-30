@@ -61,6 +61,9 @@ O `vercel.json` agenda `/api/cron/backup` todos os dias às 04:00 (UTC). A taref
 3. Faça Redeploy. Em Settings › Cron Jobs pode correr a tarefa à mão para testar (deve responder `ok: true`).
 Para repor a última cópia (por exemplo num projeto Supabase novo): `DATABASE_URL=... BLOB_READ_WRITE_TOKEN=... node scripts/restore.js` (não apaga nada, só acrescenta o que falta).
 
+## 7. Conformidade legal
+Veja `CONFORMIDADE.md` (o que já está feito e o que só o dono pode fazer). Obrigatório antes de abrir: preencher `config.json › legal`.
+
 ## Notas
 - Os dados estão no Supabase (tabelas `bookings` e `blocks`, com acesso só pelo servidor). O Supabase faz cópias diárias nos planos pagos; no gratuito, exporte de tempos a tempos.
 - Testes: `TEST_DATABASE_URL=postgres://… npm test` (usa uma base de teste e apaga as tabelas, nunca a real).

@@ -6,10 +6,9 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B1F2A">
 <title>Painel · Água pela Barba</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:"Bricolage Grotesque";src:url("/fonts/bricolage-grotesque-latin-wght-normal.woff2") format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Figtree;src:url("/fonts/figtree-latin-wght-normal.woff2") format("woff2");font-weight:300 900;font-display:swap}
 :root{
   --ink:#0B1F2A; --bg:#EEF5F6; --card:#FFFFFF; --line:#D3E0E4; --muted:#55707C;
   --tide:#1B6580; --pole:#C8382B; --brass:#C79A3B;
@@ -215,30 +214,72 @@ dialog::backdrop{background:rgba(6,18,24,.6)}
   "whatsapp": "",
   "instagram": "",
   "facebook": "",
-
   "hours": {
     "0": null,
     "1": null,
-    "2": ["09:00", "19:00"],
-    "3": ["09:00", "19:00"],
-    "4": ["09:00", "19:00"],
-    "5": ["09:00", "19:00"],
-    "6": ["09:00", "18:00"]
+    "2": [
+      "09:00",
+      "19:00"
+    ],
+    "3": [
+      "09:00",
+      "19:00"
+    ],
+    "4": [
+      "09:00",
+      "19:00"
+    ],
+    "5": [
+      "09:00",
+      "19:00"
+    ],
+    "6": [
+      "09:00",
+      "18:00"
+    ]
   },
-  "breakTime": ["13:00", "14:00"],
+  "breakTime": [
+    "13:00",
+    "14:00"
+  ],
   "slotMinutes": 30,
   "daysAhead": 21,
   "minLeadMinutes": 30,
   "cancelHoursBefore": 2,
-
   "services": [
-    { "id": "corte", "name": "Corte", "minutes": 30, "priceCents": 1000, "description": "Corte à máquina ou tesoura, com acabamento." },
-    { "id": "barba", "name": "Barba", "minutes": 30, "priceCents": 600, "description": "Aparar e desenhar a barba." },
-    { "id": "combo", "name": "Corte e barba", "minutes": 60, "priceCents": 1400, "description": "O serviço completo, numa só marcação." }
+    {
+      "id": "corte",
+      "name": "Corte",
+      "minutes": 30,
+      "priceCents": 1000,
+      "description": "Corte à máquina ou tesoura, com acabamento."
+    },
+    {
+      "id": "barba",
+      "name": "Barba",
+      "minutes": 30,
+      "priceCents": 600,
+      "description": "Aparar e desenhar a barba."
+    },
+    {
+      "id": "combo",
+      "name": "Corte e barba",
+      "minutes": 60,
+      "priceCents": 1400,
+      "description": "O serviço completo, numa só marcação."
+    }
   ],
-
   "team": [],
-  "gallery": []
+  "gallery": [],
+  "legal": {
+    "ownerName": "",
+    "nif": "",
+    "address": "",
+    "email": "",
+    "phone": "",
+    "ral": "",
+    "retentionMonths": 12
+  }
 }
 ;
   const MODE = "admin"; // "cliente" | "admin"

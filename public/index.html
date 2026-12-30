@@ -7,9 +7,6 @@
 <meta name="description" content="Marque o seu corte ou barba em Fermentelos. Escolha a hora e pague agora ou no dia.">
 <meta name="theme-color" content="#0B1F2A">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='10' y='2' width='12' height='28' rx='6' fill='%230B1F2A'/%3E%3Cpath d='M10 10l12-6M10 18l12-6M10 26l12-6' stroke='%23C8382B' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -110,6 +107,7 @@
           <div class="total"><span>Total</span><span id="sTotal">—</span></div>
           <button class="btn full" id="submit" type="button" disabled>Confirmar marcação</button>
           <p class="hint" id="hint">Escolha serviço, dia e hora para continuar.</p>
+          <p class="hint notice">Usamos o seu nome, telemóvel e email só para gerir esta marcação. <a href="privacidade.html">Política de privacidade</a> · <a href="termos.html">Termos e cancelamentos</a>.</p>
         </aside>
       </form>
     </div>
@@ -138,12 +136,16 @@
         <div class="chips" id="contactLinks"></div>
         <ul class="hours" id="hoursList"></ul>
       </div>
-      <iframe class="map" id="mapFrame" title="Mapa da barbearia em Fermentelos" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="map mapbox" id="mapBox"><p>O mapa é do Google. Só carrega se o pedir, e nessa altura o Google pode tratar dados do seu dispositivo.</p><button class="btn ghost" id="mapLoad" type="button">Mostrar mapa</button></div>
     </div>
   </section>
 </main>
 
-<footer><div class="wrap foot"><span><span id="yr"></span> Água pela Barba · Fermentelos</span><span class="chips small" id="footLinks"></span></div></footer>
+<footer><div class="wrap">
+  <div class="foot"><span><span id="yr"></span> Água pela Barba · Fermentelos</span><span class="chips small" id="footLinks"></span></div>
+  <p class="legalline" id="legalLine"></p>
+  <nav class="legallinks" id="legalLinks" aria-label="Informação legal"></nav>
+</div></footer>
 
 <div class="mbar" id="mbar" hidden></div>
 

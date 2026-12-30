@@ -130,3 +130,33 @@ test("tarefa diária de cópia exige o segredo e gera o conteúdo", async () => 
   assert.ok(snap.bookings.length >= 1 && snap.createdAt);
   delete process.env.CRON_SECRET;
 });
+
+test("informação legal: config, páginas e cabeçalhos sem terceiros", async () => {
+  const c = await (await call("/api/config")).json();
+  assert.ok(c.legal && "nif" in c.legal && c.legal.retentionMonths >= 1);
+  for (const p of ["/privacidade.html", "/termos.html", "/legal.js", "/fonts/figtree-latin-wght-normal.woff2"]) assert.equal((await call(p)).status, 200, p);
+  const csp = (await call("/")).headers.get("content-security-policy");
+  assert.ok(!/googleapis|gstatic/.test(csp));
+  assert.ok((await call("/")).headers.get("strict-transport-security"));
+  const html = await (await call("/")).text();
+  assert.ok(!/fonts\.g/.test(html) && /privacidade\.html/.test(html) && /livroreclamacoes\.pt|legalLinks/.test(html));
+  assert.ok(require("../server").legalMissing().length > 0); // enquanto o dono não preencher, avisa
+});
+
+test("retenção apaga marcações antigas e dados de clientes podem ser apagados", async () => {
+  await pool.query(`INSERT INTO bookings (id, token, day, "time", minutes, service_id, service_name, price_cents, name, phone, pay_mode, status)
+    VALUES ('APB-OLD1','t','2020-01-10','10:00',30,'corte','Corte',1000,'Antigo','911111111','later','concluida')`);
+  process.env.CRON_SECRET = "segredo-teste";
+  await call("/api/cron/backup", { headers: { authorization: "Bearer segredo-teste" } }); // apaga antes de tentar guardar a cópia
+  delete process.env.CRON_SECRET;
+  const left = await pool.query("SELECT 1 FROM bookings WHERE id='APB-OLD1'");
+  assert.equal(left.rowCount, 0);
+  const keep = await pool.query("SELECT count(*)::int n FROM bookings"); assert.ok(keep.rows[0].n > 0); // as recentes ficam
+});
+
+test("painel bloqueia depois de muitas palavras-passe erradas", async () => {
+  const bad = { authorization: "Basic " + Buffer.from("x:errada").toString("base64") };
+  let last;
+  for (let i = 0; i < 12; i++) last = await call("/api/admin/blocks", { headers: bad });
+  assert.equal(last.status, 429);
+});

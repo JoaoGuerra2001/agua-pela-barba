@@ -17,6 +17,10 @@ Escrever sempre em português de Portugal (textos, commits, comentários).
 ## Cópias
 - `backup.js` + `GET /api/cron/backup` (Vercel Cron diário, exige `CRON_SECRET`) gravam JSON privado no Vercel Blob (`BLOB_READ_WRITE_TOKEN`, 14 cópias). `scripts/restore.js` repõe a última, sem apagar.
 
+## Conformidade
+- Ver `CONFORMIDADE.md`. Não adicionar cookies, analytics ou recursos de terceiros (fontes, mapas, scripts) sem consentimento e sem atualizar a política de privacidade. O mapa só carrega por clique.
+- `config.json › legal` tem de ser preenchido pelo dono; não inventar dados.
+
 ## Comandos
 - `npm install` · `TEST_DATABASE_URL=postgres://... npm test` (tem de passar sempre; apaga as tabelas, usar só uma base de teste, nunca a real) · `DATABASE_URL=... ADMIN_PASSWORD=xxx npm start` (porta 3000) · `npm run build:demo`
 

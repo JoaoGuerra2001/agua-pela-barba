@@ -39,6 +39,12 @@ async function tx(fn) {
   finally { c.release(); }
 }
 
+/* ---------- dados legais do negócio (obrigatórios no site) ---------- */
+const LEGAL_REQUIRED = { ownerName: "nome do titular", nif: "NIF", address: "morada", email: "email de contacto", ral: "entidade RAL" };
+const publicLegal = (l = {}) => ({ ownerName: l.ownerName || "", nif: l.nif || "", address: l.address || "", email: l.email || "", phone: l.phone || "", ral: l.ral || "", retentionMonths: Number(l.retentionMonths) || 12 });
+const legalMissing = () => Object.keys(LEGAL_REQUIRED).filter((k) => !String((CONFIG.legal || {})[k] || "").trim()).map((k) => LEGAL_REQUIRED[k]);
+const retentionMonths = () => Math.max(1, Number((CONFIG.legal || {}).retentionMonths) || 12);
+
 /* ---------- tempo (Europa/Lisboa) ---------- */
 function lisbonNow() {
   const parts = new Intl.DateTimeFormat("en-CA", {
@@ -145,8 +151,10 @@ app.use((req, res, next) => {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-Frame-Options": "DENY",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
     "Content-Security-Policy":
-      "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
+      "default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; " +
       "img-src 'self' data:; connect-src 'self'; frame-src https://www.google.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
   });
   next();
@@ -176,8 +184,8 @@ app.use(express.json({ limit: "20kb" }));
 
 /* ---------- API pública ---------- */
 app.get("/api/config", async (req, res) => {
-  const { name, tagline, address, mapsLink, phone, whatsapp, instagram, facebook, hours, breakTime, daysAhead, cancelHoursBefore, services, team, gallery } = CONFIG;
-  res.json({ name, tagline, address, mapsLink, phone, whatsapp, instagram, facebook, hours, breakTime, daysAhead, cancelHoursBefore, services, team, gallery,
+  const { name, tagline, address, mapsLink, phone, whatsapp, instagram, facebook, hours, breakTime, daysAhead, cancelHoursBefore, services, team, gallery, legal } = CONFIG;
+  res.json({ name, tagline, address, mapsLink, phone, whatsapp, instagram, facebook, hours, breakTime, daysAhead, cancelHoursBefore, services, team, gallery, legal: publicLegal(legal),
     today: lisbonNow().date, onlinePayments: Boolean(stripe),
     closedDays: (await q("SELECT DISTINCT day FROM blocks WHERE from_time IS NULL AND day >= $1", [lisbonNow().date])).map((r) => r.day),
     todayFull: !(await slotsFor(lisbonNow().date, Math.min(...CONFIG.services.map((s) => s.minutes)))).some((s) => s.ok) });
@@ -268,6 +276,16 @@ app.post("/api/bookings/:id/cancel", async (req, res) => {
   res.json({ booking: publicBooking(await getBooking(b.id)) });
 });
 
+/* retenção: apaga marcações e bloqueios antigos (política de privacidade) */
+async function purgeOld() {
+  const d = new Date(lisbonNow().date + "T00:00:00Z");
+  d.setUTCMonth(d.getUTCMonth() - retentionMonths());
+  const cutoff = d.toISOString().slice(0, 10);
+  const b = await pool.query("DELETE FROM bookings WHERE day < $1", [cutoff]);
+  const k = await pool.query("DELETE FROM blocks WHERE day < $1", [cutoff]);
+  return { cutoff, bookings: b.rowCount, blocks: k.rowCount };
+}
+
 /* ---------- tarefa diária (Vercel Cron): cópia de segurança + mantém a base de dados ativa ---------- */
 app.get("/api/cron/backup", async (req, res) => {
   const secret = process.env.CRON_SECRET || "";
@@ -275,9 +293,10 @@ app.get("/api/cron/backup", async (req, res) => {
   const h = req.headers.authorization || "";
   if (!h.startsWith("Bearer ") || !safeEq(h.slice(7), secret)) return res.status(401).json({ error: "Não autorizado." });
   try {
+    const purged = await purgeOld();
     const snap = await backup.snapshot(q);
     const saved = await backup.saveSnapshot(snap);
-    res.json({ ok: true, bookings: snap.bookings.length, blocks: snap.blocks.length, ...saved });
+    res.json({ ok: true, bookings: snap.bookings.length, blocks: snap.blocks.length, purged, ...saved });
   } catch (e) {
     console.error("[backup]", e.message);
     res.status(500).json({ ok: false, error: e.message });
@@ -285,11 +304,15 @@ app.get("/api/cron/backup", async (req, res) => {
 });
 
 /* ---------- painel da barbearia ---------- */
+const failures = new Map(); // tentativas falhadas por IP (em memória)
 function adminAuth(req, res, next) {
+  const now = Date.now(), recent = (failures.get(req.ip) || []).filter((t) => now - t < 15 * 60e3);
+  if (recent.length >= 10) return res.status(429).send("Demasiadas tentativas. Tente daqui a 15 minutos.");
   const h = req.headers.authorization || "";
   if (h.startsWith("Basic ")) {
     const [, pass = ""] = Buffer.from(h.slice(6), "base64").toString().split(/:(.*)/s);
     if (safeEq(pass, ADMIN_PASSWORD)) return next();
+    recent.push(now); failures.set(req.ip, recent);
   }
   res.set("WWW-Authenticate", 'Basic realm="Painel Água pela Barba", charset="UTF-8"').status(401).send("Autenticação necessária.");
 }
@@ -363,8 +386,11 @@ app.use((err, req, res, next) => {
 });
 
 if (require.main === module) {
+  const missing = legalMissing();
+  if (missing.length) console.warn(`[aviso legal] Faltam em config.json › legal: ${missing.join(", ")}. Preencha antes de abrir o site ao público.`);
   ready.then(() => app.listen(PORT, () => console.log(`Água pela Barba em ${BASE_URL} (pagamentos online: ${stripe ? "ativos" : "desativados"})`)))
     .catch((e) => { console.error("Não consegui ligar à base de dados:", e.message); process.exit(1); });
 }
-module.exports = app; // o Vercel usa a exportação por defeito
+module.exports = app;
+module.exports.legalMissing = legalMissing; // o Vercel usa a exportação por defeito
 Object.assign(module.exports, { app, pool, ready });

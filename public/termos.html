@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Termos e cancelamentos · Água pela Barba</title>
+<meta name="theme-color" content="#0B1F2A">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav"><div class="wrap"><a class="brand" href="/">Água pela Barba</a><nav aria-label="Principal"><a class="btn small" href="/#marcar">Marcar</a></nav></div></header>
+<main class="legal">
+<p id="alertMissing" class="alert" hidden><b>Atenção (para o dono):</b> há dados do responsável por preencher em <code>config.json › legal</code>. Esta página não deve ficar assim ao público.</p>
+<h1>Termos e cancelamentos</h1>
+<p>Regras simples para marcar um serviço no site de <span data-legal="name"></span>.</p>
+
+<h2>1. Quem presta o serviço</h2>
+<p><span data-legal="ownerName"></span>, NIF <span data-legal="nif"></span>, <span data-legal="address"></span>. Contacto: <span data-legal="email"></span>, <span data-legal="phone"></span>.</p>
+
+<h2>2. Preços e pagamento</h2>
+<p>Os preços indicados no site são finais, com IVA incluído. Pode pagar <b>no dia</b>, na barbearia, depois do serviço, ou <b>agora</b>, online (cartão ou MB WAY), numa página segura do Stripe. Uma hora com pagamento online fica reservada durante 30 minutos; se o pagamento não for concluído, a hora é libertada.</p>
+
+<h2>3. Marcar, mudar e cancelar</h2>
+<p>A marcação fica confirmada no ecrã. Pode cancelá-la sozinho no botão “Cancelar marcação” até <span data-legal="cancelHoursBefore"></span> horas antes da hora marcada. Depois disso, ou para mudar a hora, contacte-nos.</p>
+<p>Se já pagou online e cancelar dentro deste prazo, devolvemos o valor pago pelo mesmo meio de pagamento. Para isso, contacte-nos através do email acima.</p>
+
+<h2>4. Direito de livre resolução</h2>
+<p>O serviço é prestado numa data e hora que escolhe. Pode cancelar sem custos até <span data-legal="cancelHoursBefore"></span> horas antes dessa hora, como explicado acima.</p>
+
+<h2>5. Reclamações</h2>
+<p>Tem à sua disposição o Livro de Reclamações no estabelecimento e em formato eletrónico em <a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener">www.livroreclamacoes.pt</a>. Pode também recorrer a uma entidade de resolução alternativa de litígios de consumo: <span data-legal="ral"></span>.</p>
+
+<h2>6. Dados pessoais</h2>
+<p>Veja a <a href="privacidade.html">Política de privacidade</a>.</p>
+</main>
+<footer><div class="wrap"><nav class="legallinks" aria-label="Informação legal"><a href="/">Início</a><a href="privacidade.html">Política de privacidade</a><a href="termos.html">Termos e cancelamentos</a><a href="https://www.livroreclamacoes.pt" target="_blank" rel="noopener">Livro de Reclamações</a></nav></div></footer>
+<script src="legal.js"></script>
+</body>
+</html>

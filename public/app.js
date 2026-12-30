@@ -37,7 +37,18 @@
   $("#tagline").textContent = cfg.tagline;
   $("#yr").textContent = `© ${new Date().getFullYear()}`;
   $("#addr").textContent = cfg.address;
-  $("#mapFrame").src = "https://www.google.com/maps?q=" + encodeURIComponent(`${cfg.name}, ${cfg.address}`) + "&output=embed";
+  $("#mapLoad").addEventListener("click", () => {
+    const f = h("iframe", { class: "map", id: "mapFrame", title: "Mapa da barbearia em Fermentelos", referrerpolicy: "no-referrer" });
+    f.src = "https://www.google.com/maps?q=" + encodeURIComponent(`${cfg.name}, ${cfg.address}`) + "&output=embed";
+    $("#mapBox").replaceWith(f);
+  });
+  const lg = cfg.legal || {};
+  $("#legalLine").textContent = [lg.ownerName || cfg.name, lg.nif ? `NIF ${lg.nif}` : "", lg.address || cfg.address, lg.email, lg.phone || cfg.phone].filter(Boolean).join(" · ");
+  $("#legalLinks").replaceChildren(
+    h("a", { href: "privacidade.html", text: "Política de privacidade" }),
+    h("a", { href: "termos.html", text: "Termos e cancelamentos" }),
+    h("a", { href: "https://www.livroreclamacoes.pt", target: "_blank", rel: "noopener", text: "Livro de Reclamações" }),
+    ...(lg.ral ? [h("span", { text: "Litígios de consumo: " + lg.ral })] : []));
 
   $("#svcList").replaceChildren(...cfg.services.map((s) =>
     h("div", { class: "svc" }, h("b", { text: s.name }), h("span", { class: "price", text: eur(s.priceCents) }),
