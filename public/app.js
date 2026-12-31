@@ -224,6 +224,7 @@
           if (paid) {
             const r = await api(`/api/bookings/${encodeURIComponent(out.booking.id)}?token=${encodeURIComponent(out.token)}`);
             showBooking(r.booking, out.token);
+            state.time = null; loadSlots();
           } else {
             $("#e-form").textContent = "Pagamento cancelado. A hora foi libertada: escolha uma hora e tente outra vez.";
             state.time = null; loadSlots();
@@ -233,6 +234,7 @@
         location.href = out.checkoutUrl; return;
       }
       showBooking(out.booking, out.token);
+      state.time = null; loadSlots(); // a hora acabou de ser ocupada: atualiza a lista e limpa a escolha
     } catch (err) {
       $("#e-form").textContent = err.message;
       if (err.status === 409) { state.time = null; loadSlots(); }
