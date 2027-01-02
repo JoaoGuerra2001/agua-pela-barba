@@ -61,6 +61,14 @@ O `vercel.json` agenda `/api/cron/backup` todos os dias às 04:00 (UTC). A taref
 3. Faça Redeploy. Em Settings › Cron Jobs pode correr a tarefa à mão para testar (deve responder `ok: true`).
 Para repor a última cópia (por exemplo num projeto Supabase novo): `DATABASE_URL=... BLOB_READ_WRITE_TOKEN=... node scripts/restore.js` (não apaga nada, só acrescenta o que falta).
 
+## Desenvolver no seu computador (VS Code, Windows)
+1. Instale o **Node.js LTS** (nodejs.org, versão 20 ou mais recente) e o **Git**.
+2. `git clone https://github.com/JoaoGuerra2001/agua-pela-barba` e abra a pasta no VS Code (Ficheiro › Abrir Pasta).
+3. No terminal do VS Code (Ctrl+`): `npm install`.
+4. Copie `.env.example` para `.env` e preencha `DATABASE_URL` (Supabase › Connection string › Session pooler) e `ADMIN_PASSWORD`. O `.env` nunca vai para o GitHub.
+5. `npm run dev` e abra http://localhost:3000 (site) e http://localhost:3000/admin (painel).
+Não funciona no WAMP/XAMPP: estes servem PHP, e este projeto corre em Node.js.
+
 ## 7. Conformidade legal
 Veja `CONFORMIDADE.md` (o que já está feito e o que só o dono pode fazer). Obrigatório antes de abrir: preencher `config.json › legal`.
 
